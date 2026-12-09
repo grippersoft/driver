@@ -169,7 +169,7 @@
       gap: 10px;
     }
 
-    svg#gripper-svg { width: 100%; max-width: 380px; height: 235px; overflow: visible; }
+    svg#gripper-svg { width: 100%; max-width: 390px; height: 265px; overflow: visible; }
 
     .cal-bar {
       display: flex;
@@ -248,7 +248,7 @@
 
     .sub-controls {
       display: grid;
-      grid-template-columns: 1.25fr 1.25fr 1fr;
+      grid-template-columns: 1.2fr 1.3fr 1fr;
       gap: 10px;
     }
     .btn-stop { background: var(--accent-red); color: #fff; padding: 11px; border: 2px solid #f87171; }
@@ -376,8 +376,8 @@
         </div>
 
         <div class="visualizer-box">
-          <!-- Valósághű Fin-Ray Soft Gripper + Paralelogramma rudazat SVG -->
-          <svg id="gripper-svg" viewBox="0 0 360 250" aria-label="Soft Gripper megfogó pofák helyzete">
+          <!-- Fin-Ray Soft Gripper + Beépített Alumínium Mérlegcellák (M1, M2) + Paralelogramma rudazat -->
+          <svg id="gripper-svg" viewBox="0 0 360 280" aria-label="Soft Gripper és mérlegcellák helyzete">
             <defs>
               <linearGradient id="teal-finger-l" x1="0" y1="0" x2="1" y2="0">
                 <stop offset="0%" stop-color="#3898b3" />
@@ -391,6 +391,11 @@
                 <stop offset="0%" stop-color="#f8fafc" />
                 <stop offset="100%" stop-color="#cbd5e1" />
               </linearGradient>
+              <linearGradient id="alu-cell" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#94a3b8" />
+                <stop offset="45%" stop-color="#e2e8f0" />
+                <stop offset="100%" stop-color="#64748b" />
+              </linearGradient>
               <filter id="force-glow" x="-30%" y="-20%" width="160%" height="140%">
                 <feGaussianBlur stdDeviation="3" result="blur" />
                 <feMerge>
@@ -400,100 +405,145 @@
               </filter>
             </defs>
 
-            <!-- Háttér rácsvonalak és nyitástávolság jelölő -->
-            <line id="gap-measure-line" x1="180" y1="24" x2="180" y2="24" stroke="#64748b" stroke-width="1.5" stroke-dasharray="3 3" />
-            <line id="gap-tick-l" x1="180" y1="19" x2="180" y2="29" stroke="#38bdf8" stroke-width="2" />
-            <line id="gap-tick-r" x1="180" y1="19" x2="180" y2="29" stroke="#38bdf8" stroke-width="2" />
-            <rect x="150" y="5" width="60" height="17" rx="5" fill="#1e293b" stroke="#475569" stroke-width="1" />
-            <text id="svg-gap-text" x="180" y="17" fill="#f8fafc" font-size="11" font-weight="bold" text-anchor="middle">0.0 mm</text>
+            <!-- Nyitástávolság jelölő a csúcsok között -->
+            <line id="gap-measure-line" x1="180" y1="22" x2="180" y2="22" stroke="#64748b" stroke-width="1.5" stroke-dasharray="3 3" />
+            <line id="gap-tick-l" x1="180" y1="17" x2="180" y2="27" stroke="#38bdf8" stroke-width="2" />
+            <line id="gap-tick-r" x1="180" y1="17" x2="180" y2="27" stroke="#38bdf8" stroke-width="2" />
+            <rect x="150" y="3" width="60" height="17" rx="5" fill="#1e293b" stroke="#475569" stroke-width="1" />
+            <text id="svg-gap-text" x="180" y="15" fill="#f8fafc" font-size="11" font-weight="bold" text-anchor="middle">0.0 mm</text>
 
             <!-- Középső mozgató csúszka (aktuátor szár) -->
-            <rect x="172" y="178" width="16" height="68" rx="4" fill="#334155" stroke="#475569" stroke-width="1.5" />
+            <rect x="172" y="210" width="16" height="66" rx="4" fill="#334155" stroke="#475569" stroke-width="1.5" />
             <g id="center-slider">
-              <rect x="167" y="182" width="26" height="26" rx="6" fill="url(#white-body)" stroke="#94a3b8" stroke-width="1.5" />
-              <circle cx="174" cy="195" r="3" fill="#475569" />
-              <circle cx="186" cy="195" r="3" fill="#475569" />
+              <rect x="167" y="214" width="26" height="24" rx="6" fill="url(#white-body)" stroke="#94a3b8" stroke-width="1.5" />
+              <circle cx="174" cy="226" r="3" fill="#475569" />
+              <circle cx="186" cy="226" r="3" fill="#475569" />
             </g>
 
             <!-- Alsó fix alapcsapok -->
-            <rect x="148" y="226" width="64" height="18" rx="6" fill="#1e293b" stroke="#475569" stroke-width="1.5" />
-            <circle cx="162" cy="235" r="3.5" fill="#94a3b8" />
-            <circle cx="198" cy="235" r="3.5" fill="#94a3b8" />
+            <rect x="148" y="256" width="64" height="18" rx="6" fill="#1e293b" stroke="#475569" stroke-width="1.5" />
+            <circle cx="162" cy="265" r="3.5" fill="#94a3b8" />
+            <circle cx="198" cy="265" r="3.5" fill="#94a3b8" />
 
             <!-- Belső fekete tolókarok -->
-            <line id="black-strut-l" x1="174" y1="195" x2="171" y2="146" stroke="#090d16" stroke-width="13" stroke-linecap="round" />
-            <line id="black-strut-l-hi" x1="174" y1="195" x2="171" y2="146" stroke="#334155" stroke-width="2" stroke-linecap="round" />
-            <line id="black-strut-r" x1="186" y1="195" x2="189" y2="146" stroke="#090d16" stroke-width="13" stroke-linecap="round" />
-            <line id="black-strut-r-hi" x1="186" y1="195" x2="189" y2="146" stroke="#334155" stroke-width="2" stroke-linecap="round" />
+            <line id="black-strut-l" x1="174" y1="226" x2="171" y2="184" stroke="#090d16" stroke-width="12" stroke-linecap="round" />
+            <line id="black-strut-l-hi" x1="174" y1="226" x2="171" y2="184" stroke="#334155" stroke-width="2" stroke-linecap="round" />
+            <line id="black-strut-r" x1="186" y1="226" x2="189" y2="184" stroke="#090d16" stroke-width="12" stroke-linecap="round" />
+            <line id="black-strut-r-hi" x1="186" y1="226" x2="189" y2="184" stroke="#334155" stroke-width="2" stroke-linecap="round" />
 
             <!-- Külső fehér paralelogramma lengőkarok (BAL) -->
-            <line id="arm-l-outer" x1="162" y1="235" x2="149" y2="150" stroke="#cbd5e1" stroke-width="11" stroke-linecap="round" />
-            <line id="arm-l-inner" x1="162" y1="220" x2="171" y2="146" stroke="#f1f5f9" stroke-width="11" stroke-linecap="round" />
+            <line id="arm-l-outer" x1="162" y1="265" x2="149" y2="188" stroke="#cbd5e1" stroke-width="10" stroke-linecap="round" />
+            <line id="arm-l-inner" x1="162" y1="250" x2="171" y2="184" stroke="#f1f5f9" stroke-width="10" stroke-linecap="round" />
 
             <!-- Külső fehér paralelogramma lengőkarok (JOBB) -->
-            <line id="arm-r-outer" x1="198" y1="235" x2="211" y2="150" stroke="#cbd5e1" stroke-width="11" stroke-linecap="round" />
-            <line id="arm-r-inner" x1="198" y1="220" x2="189" y2="146" stroke="#f1f5f9" stroke-width="11" stroke-linecap="round" />
+            <line id="arm-r-outer" x1="198" y1="265" x2="211" y2="188" stroke="#cbd5e1" stroke-width="10" stroke-linecap="round" />
+            <line id="arm-r-inner" x1="198" y1="250" x2="189" y2="184" stroke="#f1f5f9" stroke-width="10" stroke-linecap="round" />
 
-            <!-- BAL OLDALI BEFOGÓ EGYSÉG -->
-            <g id="jaw-left" transform="translate(161, 142)">
+            <!-- BAL OLDALI BEFOGÓ + BEÉPÍTETT MÉRLEGCELLA (M1) -->
+            <g id="jaw-left" transform="translate(161, 134)">
+              <!-- Hajlékony Fin-Ray ujj + piros tapadófelület -->
               <g id="finger-left-bend">
-                <polygon points="-18,-10 13,-10 13,-108 -3,-108" fill="url(#teal-finger-l)" stroke="#2c7a90" stroke-width="1.5" stroke-linejoin="round" />
-                <line x1="-15" y1="-26" x2="13" y2="-26" stroke="#1e5868" stroke-width="3.2" />
-                <line x1="-12" y1="-42" x2="13" y2="-42" stroke="#1e5868" stroke-width="3.2" />
-                <line x1="-9"  y1="-58" x2="13" y2="-58" stroke="#1e5868" stroke-width="3.2" />
-                <line x1="-6"  y1="-74" x2="13" y2="-74" stroke="#1e5868" stroke-width="3.2" />
-                <line x1="-4"  y1="-90" x2="13" y2="-90" stroke="#1e5868" stroke-width="3.2" />
+                <polygon points="-17,-10 13,-10 13,-100 -3,-100" fill="url(#teal-finger-l)" stroke="#2c7a90" stroke-width="1.5" stroke-linejoin="round" />
+                <line x1="-14" y1="-25" x2="13" y2="-25" stroke="#1e5868" stroke-width="3" />
+                <line x1="-12" y1="-40" x2="13" y2="-40" stroke="#1e5868" stroke-width="3" />
+                <line x1="-9"  y1="-55" x2="13" y2="-55" stroke="#1e5868" stroke-width="3" />
+                <line x1="-6"  y1="-70" x2="13" y2="-70" stroke="#1e5868" stroke-width="3" />
+                <line x1="-4"  y1="-85" x2="13" y2="-85" stroke="#1e5868" stroke-width="3" />
 
                 <g id="pad-left-group">
-                  <path id="pad-left" d="M 13,-12 L 19,-12 L 19,-114 L 5,-114 L 5,-105 L 13,-105 Z" fill="#ef4444" stroke="#b91c1c" stroke-width="1" stroke-linejoin="round" />
-                  <line x1="17" y1="-24" x2="19.5" y2="-24" stroke="#fca5a5" stroke-width="2" />
-                  <line x1="17" y1="-38" x2="19.5" y2="-38" stroke="#fca5a5" stroke-width="2" />
-                  <line x1="17" y1="-52" x2="19.5" y2="-52" stroke="#fca5a5" stroke-width="2" />
-                  <line x1="17" y1="-66" x2="19.5" y2="-66" stroke="#fca5a5" stroke-width="2" />
-                  <line x1="17" y1="-80" x2="19.5" y2="-80" stroke="#fca5a5" stroke-width="2" />
-                  <line x1="17" y1="-94" x2="19.5" y2="-94" stroke="#fca5a5" stroke-width="2" />
+                  <path id="pad-left" d="M 13,-11 L 19,-11 L 19,-106 L 5,-106 L 5,-97 L 13,-97 Z" fill="#ef4444" stroke="#b91c1c" stroke-width="1" stroke-linejoin="round" />
+                  <line x1="17" y1="-23" x2="19.5" y2="-23" stroke="#fca5a5" stroke-width="2" />
+                  <line x1="17" y1="-36" x2="19.5" y2="-36" stroke="#fca5a5" stroke-width="2" />
+                  <line x1="17" y1="-49" x2="19.5" y2="-49" stroke="#fca5a5" stroke-width="2" />
+                  <line x1="17" y1="-62" x2="19.5" y2="-62" stroke="#fca5a5" stroke-width="2" />
+                  <line x1="17" y1="-75" x2="19.5" y2="-75" stroke="#fca5a5" stroke-width="2" />
+                  <line x1="17" y1="-88" x2="19.5" y2="-88" stroke="#fca5a5" stroke-width="2" />
                 </g>
               </g>
 
-              <rect x="-23" y="-12" width="42" height="24" rx="4" fill="url(#white-body)" stroke="#94a3b8" stroke-width="1.5" />
-              <circle cx="-12" cy="-2" r="4" fill="#1e293b" stroke="#64748b" stroke-width="1.2" />
-              <circle cx="-12" cy="-2" r="1.5" fill="#94a3b8" />
-              <circle cx="-1" cy="-2" r="1.8" fill="#475569" />
-              <circle cx="10" cy="-2" r="4" fill="#1e293b" stroke="#64748b" stroke-width="1.2" />
-              <circle cx="10" cy="-2" r="1.5" fill="#94a3b8" />
-              <circle cx="-12" cy="8" r="3.2" fill="#64748b" />
-              <circle cx="10" cy="4" r="3.2" fill="#64748b" />
+              <!-- Fehér ujjtartó adapter blokk + 3 imbuszcsavar (ahogy a fotón) -->
+              <rect x="-22" y="-11" width="41" height="20" rx="4" fill="url(#white-body)" stroke="#94a3b8" stroke-width="1.4" />
+              <circle cx="-12" cy="-2" r="3.4" fill="#1e293b" stroke="#64748b" stroke-width="1.1" />
+              <circle cx="-12" cy="-2" r="1.3" fill="#94a3b8" />
+              <circle cx="-1" cy="-2" r="3.4" fill="#1e293b" stroke="#64748b" stroke-width="1.1" />
+              <circle cx="-1" cy="-2" r="1.3" fill="#94a3b8" />
+              <circle cx="10" cy="-2" r="3.4" fill="#1e293b" stroke="#64748b" stroke-width="1.1" />
+              <circle cx="10" cy="-2" r="1.3" fill="#94a3b8" />
+
+              <!-- BEÉPÍTETT ALUMÍNIUM MÉRLEGCELLA (M1) a felső és alsó fehér blokk között -->
+              <g id="loadcell-left-group">
+                <!-- Alumínium hasáb -->
+                <rect x="-12" y="9" width="22" height="30" rx="2.5" fill="url(#alu-cell)" stroke="#475569" stroke-width="1.3" />
+                <!-- Fehér szilikon nyúlásmérő védőréteg -->
+                <rect x="-11" y="13" width="20" height="6" rx="1.5" fill="#f8fafc" opacity="0.9" />
+                <!-- Jellegzetes dupla (nyolcas) furat kivágás -->
+                <circle cx="-1" y="23.5" r="3.6" fill="#0f172a" stroke="#475569" stroke-width="1" />
+                <circle cx="-1" y="29.5" r="3.6" fill="#0f172a" stroke="#475569" stroke-width="1" />
+                <rect x="-3.4" y="23.5" width="4.8" height="6" fill="#0f172a" />
+                <!-- Aktív terhelés indikátor csík a cellán -->
+                <rect id="lc-bar-left" x="-14" y="9" width="2.5" height="30" rx="1" fill="#38bdf8" opacity="0.45" />
+                <!-- Kivezető 4 vékony jelvezeték (piros, fekete, zöld, fehér) -->
+                <path d="M -12,16 Q -22,16 -24,23" fill="none" stroke="#ef4444" stroke-width="1.2" />
+                <path d="M -12,18 Q -21,19 -23,26" fill="none" stroke="#22c55e" stroke-width="1.2" />
+                <path d="M -12,20 Q -20,22 -22,29" fill="none" stroke="#f8fafc" stroke-width="1.2" />
+              </g>
+
+              <!-- Alsó fehér csuklókonzol (a paralelogramma karokhoz csatlakozik) -->
+              <rect x="-21" y="39" width="39" height="17" rx="4" fill="url(#white-body)" stroke="#94a3b8" stroke-width="1.4" />
+              <circle cx="-11" cy="48" r="3.2" fill="#475569" />
+              <circle cx="9" cy="46" r="3.2" fill="#475569" />
             </g>
 
-            <!-- JOBB OLDALI BEFOGÓ EGYSÉG -->
-            <g id="jaw-right" transform="translate(199, 142)">
+            <!-- JOBB OLDALI BEFOGÓ + BEÉPÍTETT MÉRLEGCELLA (M2) -->
+            <g id="jaw-right" transform="translate(199, 134)">
+              <!-- Hajlékony Fin-Ray ujj + piros tapadófelület -->
               <g id="finger-right-bend">
-                <polygon points="18,-10 -13,-10 -13,-108 3,-108" fill="url(#teal-finger-r)" stroke="#2c7a90" stroke-width="1.5" stroke-linejoin="round" />
-                <line x1="15" y1="-26" x2="-13" y2="-26" stroke="#1e5868" stroke-width="3.2" />
-                <line x1="12" y1="-42" x2="-13" y2="-42" stroke="#1e5868" stroke-width="3.2" />
-                <line x1="9"  y1="-58" x2="-13" y2="-58" stroke="#1e5868" stroke-width="3.2" />
-                <line x1="6"  y1="-74" x2="-13" y2="-74" stroke="#1e5868" stroke-width="3.2" />
-                <line x1="4"  y1="-90" x2="-13" y2="-90" stroke="#1e5868" stroke-width="3.2" />
+                <polygon points="17,-10 -13,-10 -13,-100 3,-100" fill="url(#teal-finger-r)" stroke="#2c7a90" stroke-width="1.5" stroke-linejoin="round" />
+                <line x1="14" y1="-25" x2="-13" y2="-25" stroke="#1e5868" stroke-width="3" />
+                <line x1="12" y1="-40" x2="-13" y2="-40" stroke="#1e5868" stroke-width="3" />
+                <line x1="9"  y1="-55" x2="-13" y2="-55" stroke="#1e5868" stroke-width="3" />
+                <line x1="6"  y1="-70" x2="-13" y2="-70" stroke="#1e5868" stroke-width="3" />
+                <line x1="4"  y1="-85" x2="-13" y2="-85" stroke="#1e5868" stroke-width="3" />
 
                 <g id="pad-right-group">
-                  <path id="pad-right" d="M -13,-12 L -19,-12 L -19,-114 L -5,-114 L -5,-105 L -13,-105 Z" fill="#ef4444" stroke="#b91c1c" stroke-width="1" stroke-linejoin="round" />
-                  <line x1="-17" y1="-24" x2="-19.5" y2="-24" stroke="#fca5a5" stroke-width="2" />
-                  <line x1="-17" y1="-38" x2="-19.5" y2="-38" stroke="#fca5a5" stroke-width="2" />
-                  <line x1="-17" y1="-52" x2="-19.5" y2="-52" stroke="#fca5a5" stroke-width="2" />
-                  <line x1="-17" y1="-66" x2="-19.5" y2="-66" stroke="#fca5a5" stroke-width="2" />
-                  <line x1="-17" y1="-80" x2="-19.5" y2="-80" stroke="#fca5a5" stroke-width="2" />
-                  <line x1="-17" y1="-94" x2="-19.5" y2="-94" stroke="#fca5a5" stroke-width="2" />
+                  <path id="pad-right" d="M -13,-11 L -19,-11 L -19,-106 L -5,-106 L -5,-97 L -13,-97 Z" fill="#ef4444" stroke="#b91c1c" stroke-width="1" stroke-linejoin="round" />
+                  <line x1="-17" y1="-23" x2="-19.5" y2="-23" stroke="#fca5a5" stroke-width="2" />
+                  <line x1="-17" y1="-36" x2="-19.5" y2="-36" stroke="#fca5a5" stroke-width="2" />
+                  <line x1="-17" y1="-49" x2="-19.5" y2="-49" stroke="#fca5a5" stroke-width="2" />
+                  <line x1="-17" y1="-62" x2="-19.5" y2="-62" stroke="#fca5a5" stroke-width="2" />
+                  <line x1="-17" y1="-75" x2="-19.5" y2="-75" stroke="#fca5a5" stroke-width="2" />
+                  <line x1="-17" y1="-88" x2="-19.5" y2="-88" stroke="#fca5a5" stroke-width="2" />
                 </g>
               </g>
 
-              <rect x="-19" y="-12" width="42" height="24" rx="4" fill="url(#white-body)" stroke="#94a3b8" stroke-width="1.5" />
-              <circle cx="-10" cy="-2" r="4" fill="#1e293b" stroke="#64748b" stroke-width="1.2" />
-              <circle cx="-10" cy="-2" r="1.5" fill="#94a3b8" />
-              <circle cx="1" cy="-2" r="1.8" fill="#475569" />
-              <circle cx="12" cy="-2" r="4" fill="#1e293b" stroke="#64748b" stroke-width="1.2" />
-              <circle cx="12" cy="-2" r="1.5" fill="#94a3b8" />
-              <circle cx="12" cy="8" r="3.2" fill="#64748b" />
-              <circle cx="-10" cy="4" r="3.2" fill="#64748b" />
+              <!-- Fehér ujjtartó adapter blokk + 3 imbuszcsavar -->
+              <rect x="-19" y="-11" width="41" height="20" rx="4" fill="url(#white-body)" stroke="#94a3b8" stroke-width="1.4" />
+              <circle cx="-10" cy="-2" r="3.4" fill="#1e293b" stroke="#64748b" stroke-width="1.1" />
+              <circle cx="-10" cy="-2" r="1.3" fill="#94a3b8" />
+              <circle cx="1" cy="-2" r="3.4" fill="#1e293b" stroke="#64748b" stroke-width="1.1" />
+              <circle cx="1" cy="-2" r="1.3" fill="#94a3b8" />
+              <circle cx="12" cy="-2" r="3.4" fill="#1e293b" stroke="#64748b" stroke-width="1.1" />
+              <circle cx="12" cy="-2" r="1.3" fill="#94a3b8" />
+
+              <!-- BEÉPÍTETT ALUMÍNIUM MÉRLEGCELLA (M2) -->
+              <g id="loadcell-right-group">
+                <rect x="-10" y="9" width="22" height="30" rx="2.5" fill="url(#alu-cell)" stroke="#475569" stroke-width="1.3" />
+                <rect x="-9" y="13" width="20" height="6" rx="1.5" fill="#f8fafc" opacity="0.9" />
+                <circle cx="1" y="23.5" r="3.6" fill="#0f172a" stroke="#475569" stroke-width="1" />
+                <circle cx="1" y="29.5" r="3.6" fill="#0f172a" stroke="#475569" stroke-width="1" />
+                <rect x="-1.4" y="23.5" width="4.8" height="6" fill="#0f172a" />
+                <!-- Aktív terhelés indikátor csík -->
+                <rect id="lc-bar-right" x="11.5" y="9" width="2.5" height="30" rx="1" fill="#818cf8" opacity="0.45" />
+                <!-- Kivezető jelvezetékek -->
+                <path d="M 12,16 Q 22,16 24,23" fill="none" stroke="#ef4444" stroke-width="1.2" />
+                <path d="M 12,18 Q 21,19 23,26" fill="none" stroke="#22c55e" stroke-width="1.2" />
+                <path d="M 12,20 Q 20,22 22,29" fill="none" stroke="#f8fafc" stroke-width="1.2" />
+              </g>
+
+              <!-- Alsó fehér csuklókonzol -->
+              <rect x="-18" y="39" width="39" height="17" rx="4" fill="url(#white-body)" stroke="#94a3b8" stroke-width="1.4" />
+              <circle cx="11" cy="48" r="3.2" fill="#475569" />
+              <circle cx="-9" cy="46" r="3.2" fill="#475569" />
             </g>
           </svg>
 
@@ -528,27 +578,27 @@
         </div>
       </section>
 
-      <!-- JOBB OLDAL: Nyomva tartós vezérlés -->
+      <!-- JOBB OLDAL: Nyomva tartós vezérlés (letisztult gombok, duplikált gyorsbillentyű felirat nélkül) -->
       <section id="card-controls" class="card">
         <div class="card-header">
-          <span class="card-title">Motor Vezérlés (Nyomva tartós)</span>
+          <span class="card-title">Motor Vezérlés</span>
         </div>
 
         <div class="hold-controls">
           <button id="btn-open" class="btn-hold btn-open">
-            ◀ NYITÁS [← / A]
-            <span>Tartsd nyomva (egér vagy billentyű)</span>
+            ◀ NYITÁS
+            <span>Tartsd nyomva</span>
           </button>
           <button id="btn-close" class="btn-hold btn-close">
-            ZÁRÁS [→ / D] ▶
-            <span>Tartsd nyomva (egér vagy billentyű)</span>
+            ZÁRÁS ▶
+            <span>Tartsd nyomva</span>
           </button>
         </div>
 
         <div class="sub-controls">
-          <button id="btn-tare" class="btn-tare">⚖ Nullázás [T]</button>
-          <button id="btn-stop" class="btn-stop">⏸ ÁLLJ / SZÜNET [Space]</button>
-          <button id="btn-clear-chart" class="btn-secondary">Grafikon törlés [C]</button>
+          <button id="btn-tare" class="btn-tare">⚖ Nullázás</button>
+          <button id="btn-stop" class="btn-stop">⏸ ÁLLJ / SZÜNET</button>
+          <button id="btn-clear-chart" class="btn-secondary">Grafikon törlés</button>
         </div>
 
         <div class="speed-row">
@@ -565,7 +615,7 @@
           <span><kbd data-key="open">←</kbd> / <kbd data-key="open">A</kbd> Nyit</span>
           <span><kbd data-key="close">→</kbd> / <kbd data-key="close">D</kbd> Zár</span>
           <span><kbd data-key="pause">Space</kbd> Szünet/Állj</span>
-          <span><kbd data-key="tare">T</kbd> Tare</span>
+          <span><kbd data-key="tare">T</kbd> Nullázás</span>
           <span><kbd data-key="spd-up">↑</kbd>/<kbd data-key="spd-down">↓</kbd> Sebesség</span>
           <span><kbd data-key="clear">C</kbd> Grafikon törlés</span>
         </div>
@@ -605,7 +655,6 @@
       TX_UUID: '6e400003-b5a3-f393-e0a9-e50e24dcca9e'
     };
 
-    // Ha a mentett kalibráció érvénytelen (pl. mindkettő 0), állítsuk vissza 0-4095-re
     let savedClosed = Number(localStorage.getItem('potClosedRaw'));
     let savedOpen = Number(localStorage.getItem('potOpenRaw'));
     if (isNaN(savedClosed) || isNaN(savedOpen) || Math.abs(savedOpen - savedClosed) < 20) {
@@ -675,6 +724,8 @@
       fingerRightBend: document.getElementById('finger-right-bend'),
       padLeftGroup: document.getElementById('pad-left-group'),
       padRightGroup: document.getElementById('pad-right-group'),
+      lcBarLeft: document.getElementById('lc-bar-left'),
+      lcBarRight: document.getElementById('lc-bar-right'),
       centerSlider: document.getElementById('center-slider'),
       blackStrutL: document.getElementById('black-strut-l'),
       blackStrutLHi: document.getElementById('black-strut-l-hi'),
@@ -757,7 +808,6 @@
 
       handleChunk(chunk) {
         this.buffer += chunk;
-        // \r\n és \n kezelése is
         const lines = this.buffer.split(/\r?\n/);
         this.buffer = lines.pop();
         lines.forEach(line => {
@@ -868,7 +918,6 @@
 
     const chart = new HistoryChart(ui.canvas);
 
-    // --- POTMÉTER ÁTSZÁMÍTÁS KALIBRÁCIÓ ALAPJÁN ---
     function computeCalibratedPosition(raw) {
       const span = state.potOpenRaw - state.potClosedRaw;
       let ratio = 0;
@@ -894,23 +943,24 @@
       }
     }
 
-    // --- SOFT GRIPPER KINEMATIKA & VIZUÁLIS FRISSÍTÉS ---
+    // --- SOFT GRIPPER + BEÉPÍTETT MÉRLEGCELLA KINEMATIKA ---
     function updateGripperVisual(ratio, mm, m1, m2) {
       const leftX = 161 - ratio * 56;
       const rightX = 199 + ratio * 56;
-      const jawY = 142 + ratio * 16;
+      const jawY = 134 + ratio * 16;
 
       const sliderShiftY = (ratio - 0.5) * 18;
-      const sliderY = 195 + sliderShiftY;
+      const sliderY = 226 + sliderShiftY;
 
       ui.jawLeft.setAttribute('transform', `translate(${leftX.toFixed(2)}, ${jawY.toFixed(2)})`);
       ui.jawRight.setAttribute('transform', `translate(${rightX.toFixed(2)}, ${jawY.toFixed(2)})`);
       ui.centerSlider.setAttribute('transform', `translate(0, ${sliderShiftY.toFixed(2)})`);
 
-      const lPivotX = leftX + 10;
-      const lPivotY = jawY + 4;
-      const rPivotX = rightX - 10;
-      const rPivotY = jawY + 4;
+      // Alsó fehér csuklókonzol forgáspontjai (jawY + 46 és jawY + 48)
+      const lPivotX = leftX + 9;
+      const lPivotY = jawY + 46;
+      const rPivotX = rightX - 9;
+      const rPivotY = jawY + 46;
 
       ui.blackStrutL.setAttribute('x1', '174');
       ui.blackStrutL.setAttribute('y1', sliderY.toFixed(2));
@@ -932,21 +982,30 @@
       ui.blackStrutRHi.setAttribute('x2', rPivotX.toFixed(2));
       ui.blackStrutRHi.setAttribute('y2', rPivotY.toFixed(2));
 
-      ui.armLOuter.setAttribute('x2', (leftX - 12).toFixed(2));
-      ui.armLOuter.setAttribute('y2', (jawY + 8).toFixed(2));
+      ui.armLOuter.setAttribute('x2', (leftX - 11).toFixed(2));
+      ui.armLOuter.setAttribute('y2', (jawY + 48).toFixed(2));
       ui.armLInner.setAttribute('x2', lPivotX.toFixed(2));
       ui.armLInner.setAttribute('y2', lPivotY.toFixed(2));
 
-      ui.armROuter.setAttribute('x2', (rightX + 12).toFixed(2));
-      ui.armROuter.setAttribute('y2', (jawY + 8).toFixed(2));
+      ui.armROuter.setAttribute('x2', (rightX + 11).toFixed(2));
+      ui.armROuter.setAttribute('y2', (jawY + 48).toFixed(2));
       ui.armRInner.setAttribute('x2', rPivotX.toFixed(2));
       ui.armRInner.setAttribute('y2', rPivotY.toFixed(2));
 
+      // Puha Fin-Ray ujjak rugalmas behajlása
       const maxForce = Math.max(Math.abs(m1), Math.abs(m2));
       const allowedBend = Math.min(8, ratio * 35);
       const bendDeg = Math.min(allowedBend, (maxForce / 350) * 8);
       ui.fingerLeftBend.setAttribute('transform', `rotate(${bendDeg.toFixed(2)}, 13, -10)`);
       ui.fingerRightBend.setAttribute('transform', `rotate(${(-bendDeg).toFixed(2)}, -13, -10)`);
+
+      // Mérlegcellák terhelési csíkjának és tapadófelületek izzásának frissítése
+      const f1Norm = Math.min(1, Math.abs(m1) / 300);
+      const f2Norm = Math.min(1, Math.abs(m2) / 300);
+      ui.lcBarLeft.setAttribute('opacity', (0.35 + f1Norm * 0.65).toFixed(2));
+      ui.lcBarLeft.setAttribute('fill', Math.abs(m1) > 250 ? '#ef4444' : Math.abs(m1) > 80 ? '#f59e0b' : '#38bdf8');
+      ui.lcBarRight.setAttribute('opacity', (0.35 + f2Norm * 0.65).toFixed(2));
+      ui.lcBarRight.setAttribute('fill', Math.abs(m2) > 250 ? '#ef4444' : Math.abs(m2) > 80 ? '#f59e0b' : '#818cf8');
 
       if (maxForce > 40) {
         ui.padLeftGroup.setAttribute('filter', 'url(#force-glow)');
@@ -956,6 +1015,7 @@
         ui.padRightGroup.removeAttribute('filter');
       }
 
+      // Felső távolságmérő vonal a két piros belső él között (0.0 mm-nél összeérnek)
       const tipL = leftX + 19;
       const tipR = rightX - 19;
       ui.gapMeasureLine.setAttribute('x1', tipL.toFixed(2));
@@ -1031,11 +1091,10 @@
       ui.historyInfo.textContent = `${shownEnd} / ${total} minta`;
     }
 
-    // --- BEJÖVŐ ADAT ÉRTELMEZÉSE (Rugalmas protokoll támogatás) ---
+    // --- BEJÖVŐ ADAT ÉRTELMEZÉSE ---
     function handleIncomingLine(line) {
       if (state.isPaused) return;
 
-      // Ha kulcs:érték párokat tartalmaz (pl. M1:...|M2:...|PR:... vagy POT:... vagy POS:...)
       if (line.includes(':') && (line.includes('M1:') || line.includes('PR:') || line.includes('POT:') || line.includes('POS:'))) {
         const parts = {};
         line.split('|').forEach(pair => {
@@ -1104,13 +1163,13 @@
       if (state.isDemo) {
         if (cmd === '1') {
           demoDir = 1;
-          ui.logStrip.textContent = '[DEMÓ] Nyitás elindítva (1)';
+          ui.logStrip.textContent = '[DEMÓ] Nyitás elindítva';
         } else if (cmd === '2') {
           demoDir = -1;
-          ui.logStrip.textContent = '[DEMÓ] Zárás elindítva (2)';
+          ui.logStrip.textContent = '[DEMÓ] Zárás elindítva';
         } else if (cmd === '0') {
           demoDir = 0;
-          ui.logStrip.textContent = '[DEMÓ] Motor megállítva (0)';
+          ui.logStrip.textContent = '[DEMÓ] Motor megállítva';
         } else if (cmd === 'T') {
           demoTareOffset = Math.max(0, (2000 - demoPot) * 0.15);
           ui.logStrip.textContent = `[DEMÓ] Mérleg nullázva (Tare eltolás: ${demoTareOffset.toFixed(1)} g)`;
@@ -1153,10 +1212,10 @@
         state.activeKeyAction = null;
         document.querySelectorAll('kbd[data-key="open"], kbd[data-key="close"]').forEach(k => k.classList.remove('key-active'));
         sendCommand('0');
-        ui.btnStop.textContent = '▶ FOLYTATÁS [Space]';
+        ui.btnStop.textContent = '▶ FOLYTATÁS';
         ui.logStrip.textContent = '⏸ RENDSZER SZÜNETELTETVE – Motor leállítva, mérés és grafikon befagyasztva.';
       } else {
-        ui.btnStop.textContent = '⏸ ÁLLJ / SZÜNET [Space]';
+        ui.btnStop.textContent = '⏸ ÁLLJ / SZÜNET';
         ui.logStrip.textContent = '▶ Rendszer folytatva – Élő mérés és vezérlés aktív.';
       }
       refreshStatusBadge();
