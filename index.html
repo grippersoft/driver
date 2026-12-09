@@ -406,7 +406,7 @@
         <div class="sub-controls">
           <button id="btn-tare" class="btn-tare">⚖ Nullázás [T]</button>
           <button id="btn-stop" class="btn-stop">■ ÁLLJ [Space]</button>
-          <button id="btn-clear-chart" class="btn-secondary">Grafikon törlés</button>
+          <button id="btn-clear-chart" class="btn-secondary">Grafikon törlés [C]</button>
         </div>
 
         <div class="speed-row">
@@ -425,6 +425,7 @@
           <span><kbd>Space</kbd> Állj</span>
           <span><kbd>T</kbd> Tare</span>
           <span><kbd>↑</kbd>/<kbd>↓</kbd> vagy <kbd>+</kbd>/<kbd>-</kbd> Sebesség</span>
+          <span><kbd>C</kbd> Grafikon törlés</span>
         </div>
 
         <div id="log-strip" class="log-strip">Rendszer kész. Nyomd meg a Bluetooth Csatlakozás gombot!</div>
@@ -478,7 +479,7 @@
       windowSize: 80,
       viewEndIndex: 0,
       isLiveFollow: true,
-      activeKeyAction: null // 'open' | 'close' | null (billentyű ismétlés szűréséhez)
+      activeKeyAction: null
     };
 
     const ui = {
@@ -516,6 +517,11 @@
       historyInfo: document.getElementById('history-info'),
       btnLiveFollow: document.getElementById('btn-live-follow')
     };
+
+    // Minden gomb kattintás után vegye le magáról a fókuszt, hogy a Space billentyű ne nyomja meg újra
+    document.querySelectorAll('button').forEach(btn => {
+      btn.addEventListener('click', () => btn.blur());
+    });
 
     // --- BLE KEZELŐ ---
     class BleGripperClient {
@@ -764,23 +770,43 @@
 
     const bleClient = new BleGripperClient(handleIncomingLine, setConnectionUI);
 
+    // Demó állapot változók
+    let demoInterval = null, demoDir = 0, demoPot = 2048, demoTareOffset = 0;
+
     function sendCommand(cmd) {
       if (state.isDemo) {
-        if (cmd === '1') demoDir = 1;
-        if (cmd === '2') demoDir = -1;
-        if (cmd === '0') demoDir = 0;
-        if (cmd === 'T') { demoBase1 = 0; demoBase2 = 0; }
-        ui.logStrip.textContent = `[DEMÓ] Parancs: ${cmd}`;
+        if (cmd === '1') {
+          demoDir = 1;
+          ui.logStrip.textContent = '[DEMÓ] Nyitás elindítva (1)';
+        } else if (cmd === '2') {
+          demoDir = -1;
+          ui.logStrip.textContent = '[DEMÓ] Zárás elindítva (2)';
+        } else if (cmd === '0') {
+          demoDir = 0;
+          ui.logStrip.textContent = '[DEMÓ] Motor megállítva (0)';
+        } else if (cmd === 'T') {
+          demoTareOffset = Math.max(0, (2000 - demoPot) * 0.15);
+          ui.logStrip.textContent = `[DEMÓ] Mérleg nullázva (Tare eltolás: ${demoTareOffset.toFixed(1)} g)`;
+        } else if (cmd === '+') {
+          state.speed = Math.min(255, state.speed + 15);
+          ui.valSpeed.textContent = state.speed;
+          ui.logStrip.textContent = `[DEMÓ] Sebesség növelve: ${state.speed} PWM`;
+        } else if (cmd === '-') {
+          state.speed = Math.max(80, state.speed - 15);
+          ui.valSpeed.textContent = state.speed;
+          ui.logStrip.textContent = `[DEMÓ] Sebesség csökkentve: ${state.speed} PWM`;
+        }
         return;
       }
+
       if (!state.isConnected) {
-        ui.logStrip.textContent = 'Figyelem: Előbb csatlakozz az ESP32-höz!';
+        ui.logStrip.textContent = 'Figyelem: Előbb csatlakozz az ESP32-höz (vagy kapcsold be a Demó módot)!';
         return;
       }
       bleClient.send(cmd);
     }
 
-    // --- KÖZÖS MOZGATÁS INDÍTÓ / LEÁLLÍTÓ (EGÉR + BILLENTYŰZET) ---
+    // --- KÖZÖS MOZGATÁS INDÍTÓ / LEÁLLÍTÓ ---
     function startGripperAction(action) {
       if (action === 'open') {
         ui.btnOpen.classList.add('pressing');
@@ -798,6 +824,15 @@
       ui.btnClose.classList.remove('pressing');
       state.activeKeyAction = null;
       sendCommand('0');
+    }
+
+    function clearHistoryChart() {
+      state.history = [];
+      state.isLiveFollow = true;
+      ui.btnLiveFollow.classList.add('active');
+      syncTimelineSlider();
+      chart.draw();
+      ui.logStrip.textContent = 'Grafikon előzmények törölve.';
     }
 
     function bindHoldButton(btn, action) {
@@ -821,7 +856,6 @@
 
     // --- BILLENTYŰZETES VEZÉRLÉS ---
     window.addEventListener('keydown', (e) => {
-      // Ha beviteli mezőben vagy csúszkán van a fókusz, ne zavarja meg
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
 
       const key = e.key.toLowerCase();
@@ -850,6 +884,11 @@
         e.preventDefault();
         sendCommand('T');
       }
+      // Grafikon törlés (C)
+      else if (key === 'c' && !e.repeat) {
+        e.preventDefault();
+        clearHistoryChart();
+      }
       // Sebesség növelése (+ vagy Fel nyíl)
       else if (e.key === '+' || e.key === '=' || e.key === 'ArrowUp') {
         e.preventDefault();
@@ -873,7 +912,6 @@
       }
     });
 
-    // Biztonsági leállítás, ha elhagyod az ablakot / tabot nyomva tartott gombbal
     window.addEventListener('blur', () => {
       if (state.activeKeyAction !== null || ui.btnOpen.classList.contains('pressing') || ui.btnClose.classList.contains('pressing')) {
         stopGripperAction();
@@ -884,6 +922,7 @@
     ui.btnTare.addEventListener('click', () => sendCommand('T'));
     ui.btnSpdUp.addEventListener('click', () => sendCommand('+'));
     ui.btnSpdDown.addEventListener('click', () => sendCommand('-'));
+    ui.btnClearChart.addEventListener('click', () => clearHistoryChart());
 
     // Kalibráló gombok
     ui.btnSetClosed.addEventListener('click', () => {
@@ -904,7 +943,7 @@
       ui.logStrip.textContent = `Potméter irány megfordítva (${state.invertPot ? 'Fordított' : 'Normál'})`;
     });
 
-    // Grafikon görgetés és törlés
+    // Grafikon görgetés
     ui.historySlider.addEventListener('input', (e) => {
       state.isLiveFollow = false;
       ui.btnLiveFollow.classList.remove('active');
@@ -920,16 +959,8 @@
       chart.draw();
     });
 
-    ui.btnClearChart.addEventListener('click', () => {
-      state.history = [];
-      state.isLiveFollow = true;
-      ui.btnLiveFollow.classList.add('active');
-      syncTimelineSlider();
-      chart.draw();
-    });
-
     ui.btnConnect.addEventListener('click', async () => {
-      if (state.isConnected) {
+      if (state.isConnected && !state.isDemo) {
         bleClient.disconnect();
         return;
       }
@@ -943,21 +974,26 @@
     });
 
     // Demó mód
-    let demoInterval = null, demoDir = 0, demoPot = 2048, demoBase1 = 0, demoBase2 = 0;
     ui.btnDemo.addEventListener('click', () => {
       state.isDemo = !state.isDemo;
       ui.btnDemo.classList.toggle('active', state.isDemo);
       if (state.isDemo) {
+        demoTareOffset = 0;
         setConnectionUI(true);
         ui.statusText.textContent = 'Demó mód (Szimuláció)';
+        ui.logStrip.textContent = 'Demó mód aktív. Használd a nyilakat, T-t, Space-t vagy a +/- gombokat!';
         demoInterval = setInterval(() => {
-          demoPot = Math.max(200, Math.min(3900, demoPot + demoDir * 120));
-          const m1 = Math.max(0, (2000 - demoPot) * 0.15) + (Math.random() - 0.5) * 4;
-          updateTelemetry(m1, 0, Math.round(125000 + m1 * 420), 0, demoPot);
+          const step = demoDir * (state.speed / 200) * 120;
+          demoPot = Math.max(200, Math.min(3900, demoPot + step));
+          const rawForce = Math.max(0, (2000 - demoPot) * 0.15);
+          const m1 = Math.max(0, rawForce - demoTareOffset) + (Math.random() - 0.5) * 3;
+          updateTelemetry(m1, 0, Math.round(125000 + m1 * 420), 0, Math.round(demoPot));
         }, 200);
       } else {
         clearInterval(demoInterval);
+        demoDir = 0;
         setConnectionUI(false);
+        ui.logStrip.textContent = 'Demó mód leállítva.';
       }
     });
   </script>
