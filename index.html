@@ -376,7 +376,7 @@
         </div>
 
         <div class="visualizer-box">
-          <!-- Valósághű Fin-Ray Soft Gripper + Paralelogramma rudazat SVG (0 mm-nél pontosan összeérő felületek) -->
+          <!-- Valósághű Fin-Ray Soft Gripper + Paralelogramma rudazat SVG -->
           <svg id="gripper-svg" viewBox="0 0 360 250" aria-label="Soft Gripper megfogó pofák helyzete">
             <defs>
               <linearGradient id="teal-finger-l" x1="0" y1="0" x2="1" y2="0">
@@ -420,7 +420,7 @@
             <circle cx="162" cy="235" r="3.5" fill="#94a3b8" />
             <circle cx="198" cy="235" r="3.5" fill="#94a3b8" />
 
-            <!-- Belső fekete tolókarok (V alakú hajtókarok a képről) -->
+            <!-- Belső fekete tolókarok -->
             <line id="black-strut-l" x1="174" y1="195" x2="171" y2="146" stroke="#090d16" stroke-width="13" stroke-linecap="round" />
             <line id="black-strut-l-hi" x1="174" y1="195" x2="171" y2="146" stroke="#334155" stroke-width="2" stroke-linecap="round" />
             <line id="black-strut-r" x1="186" y1="195" x2="189" y2="146" stroke="#090d16" stroke-width="13" stroke-linecap="round" />
@@ -434,22 +434,18 @@
             <line id="arm-r-outer" x1="198" y1="235" x2="211" y2="150" stroke="#cbd5e1" stroke-width="11" stroke-linecap="round" />
             <line id="arm-r-inner" x1="198" y1="220" x2="189" y2="146" stroke="#f1f5f9" stroke-width="11" stroke-linecap="round" />
 
-            <!-- BAL OLDALI BEFOGÓ EGYSÉG (Fehér konzol + Türkiz Fin-Ray ujj + Piros tapadófelület) -->
+            <!-- BAL OLDALI BEFOGÓ EGYSÉG -->
             <g id="jaw-left" transform="translate(161, 142)">
               <g id="finger-left-bend">
-                <!-- Türkiz bordázott test (belső éle pontosan x = 13-nál függőleges) -->
                 <polygon points="-18,-10 13,-10 13,-108 -3,-108" fill="url(#teal-finger-l)" stroke="#2c7a90" stroke-width="1.5" stroke-linejoin="round" />
-                <!-- Belső keresztbordák (Fin-Ray rácsok) -->
                 <line x1="-15" y1="-26" x2="13" y2="-26" stroke="#1e5868" stroke-width="3.2" />
                 <line x1="-12" y1="-42" x2="13" y2="-42" stroke="#1e5868" stroke-width="3.2" />
                 <line x1="-9"  y1="-58" x2="13" y2="-58" stroke="#1e5868" stroke-width="3.2" />
                 <line x1="-6"  y1="-74" x2="13" y2="-74" stroke="#1e5868" stroke-width="3.2" />
                 <line x1="-4"  y1="-90" x2="13" y2="-90" stroke="#1e5868" stroke-width="3.2" />
 
-                <!-- Piros recézett szilikon tapadófelület (külső érintkező éle pontosan x = 19-nél függőleges) -->
                 <g id="pad-left-group">
                   <path id="pad-left" d="M 13,-12 L 19,-12 L 19,-114 L 5,-114 L 5,-105 L 13,-105 Z" fill="#ef4444" stroke="#b91c1c" stroke-width="1" stroke-linejoin="round" />
-                  <!-- Fogazott tapadó bordák -->
                   <line x1="17" y1="-24" x2="19.5" y2="-24" stroke="#fca5a5" stroke-width="2" />
                   <line x1="17" y1="-38" x2="19.5" y2="-38" stroke="#fca5a5" stroke-width="2" />
                   <line x1="17" y1="-52" x2="19.5" y2="-52" stroke="#fca5a5" stroke-width="2" />
@@ -459,34 +455,28 @@
                 </g>
               </g>
 
-              <!-- Fehér alsó befogó blokk (jobb széle x = +19-nél, pontosan síkban a piros tapadófelülettel) -->
               <rect x="-23" y="-12" width="42" height="24" rx="4" fill="url(#white-body)" stroke="#94a3b8" stroke-width="1.5" />
               <circle cx="-12" cy="-2" r="4" fill="#1e293b" stroke="#64748b" stroke-width="1.2" />
               <circle cx="-12" cy="-2" r="1.5" fill="#94a3b8" />
               <circle cx="-1" cy="-2" r="1.8" fill="#475569" />
               <circle cx="10" cy="-2" r="4" fill="#1e293b" stroke="#64748b" stroke-width="1.2" />
               <circle cx="10" cy="-2" r="1.5" fill="#94a3b8" />
-              <!-- Forgáspont csapok -->
               <circle cx="-12" cy="8" r="3.2" fill="#64748b" />
               <circle cx="10" cy="4" r="3.2" fill="#64748b" />
             </g>
 
-            <!-- JOBB OLDALI BEFOGÓ EGYSÉG (Fehér konzol + Türkiz Fin-Ray ujj + Piros tapadófelület) -->
+            <!-- JOBB OLDALI BEFOGÓ EGYSÉG -->
             <g id="jaw-right" transform="translate(199, 142)">
               <g id="finger-right-bend">
-                <!-- Türkiz bordázott test (belső éle pontosan x = -13-nál függőleges) -->
                 <polygon points="18,-10 -13,-10 -13,-108 3,-108" fill="url(#teal-finger-r)" stroke="#2c7a90" stroke-width="1.5" stroke-linejoin="round" />
-                <!-- Belső keresztbordák -->
                 <line x1="15" y1="-26" x2="-13" y2="-26" stroke="#1e5868" stroke-width="3.2" />
                 <line x1="12" y1="-42" x2="-13" y2="-42" stroke="#1e5868" stroke-width="3.2" />
                 <line x1="9"  y1="-58" x2="-13" y2="-58" stroke="#1e5868" stroke-width="3.2" />
                 <line x1="6"  y1="-74" x2="-13" y2="-74" stroke="#1e5868" stroke-width="3.2" />
                 <line x1="4"  y1="-90" x2="-13" y2="-90" stroke="#1e5868" stroke-width="3.2" />
 
-                <!-- Piros recézett szilikon tapadófelület (külső érintkező éle pontosan x = -19-nél függőleges) -->
                 <g id="pad-right-group">
                   <path id="pad-right" d="M -13,-12 L -19,-12 L -19,-114 L -5,-114 L -5,-105 L -13,-105 Z" fill="#ef4444" stroke="#b91c1c" stroke-width="1" stroke-linejoin="round" />
-                  <!-- Fogazott tapadó bordák -->
                   <line x1="-17" y1="-24" x2="-19.5" y2="-24" stroke="#fca5a5" stroke-width="2" />
                   <line x1="-17" y1="-38" x2="-19.5" y2="-38" stroke="#fca5a5" stroke-width="2" />
                   <line x1="-17" y1="-52" x2="-19.5" y2="-52" stroke="#fca5a5" stroke-width="2" />
@@ -496,14 +486,12 @@
                 </g>
               </g>
 
-              <!-- Fehér alsó befogó blokk (bal széle x = -19-nél, pontosan síkban a piros tapadófelülettel) -->
               <rect x="-19" y="-12" width="42" height="24" rx="4" fill="url(#white-body)" stroke="#94a3b8" stroke-width="1.5" />
               <circle cx="-10" cy="-2" r="4" fill="#1e293b" stroke="#64748b" stroke-width="1.2" />
               <circle cx="-10" cy="-2" r="1.5" fill="#94a3b8" />
               <circle cx="1" cy="-2" r="1.8" fill="#475569" />
               <circle cx="12" cy="-2" r="4" fill="#1e293b" stroke="#64748b" stroke-width="1.2" />
               <circle cx="12" cy="-2" r="1.5" fill="#94a3b8" />
-              <!-- Forgáspont csapok -->
               <circle cx="12" cy="8" r="3.2" fill="#64748b" />
               <circle cx="-10" cy="4" r="3.2" fill="#64748b" />
             </g>
@@ -626,11 +614,18 @@
       raw1: 0,
       raw2: 0,
       potRaw: 0,
+      // 60 FPS simított megjelenítési célértékek és aktuális interpolált értékek
+      targetRatio: 0.5,
+      smoothRatio: 0.5,
+      targetM1: 0,
+      smoothM1: 0,
+      targetM2: 0,
+      smoothM2: 0,
       potClosedRaw: Number(localStorage.getItem('potClosedRaw')) || 0,
       potOpenRaw: Number(localStorage.getItem('potOpenRaw')) || 4095,
       invertPot: localStorage.getItem('invertPot') === 'true',
       history: [],
-      windowSize: 80,
+      windowSize: 120,
       viewEndIndex: 0,
       isLiveFollow: true,
       activeKeyAction: null
@@ -663,7 +658,6 @@
       potRawBadge: document.getElementById('pot-raw-badge'),
       valSpeed: document.getElementById('val-speed'),
       logStrip: document.getElementById('log-strip'),
-      // Soft-gripper SVG elemek
       jawLeft: document.getElementById('jaw-left'),
       jawRight: document.getElementById('jaw-right'),
       fingerLeftBend: document.getElementById('finger-left-bend'),
@@ -683,7 +677,6 @@
       gapTickL: document.getElementById('gap-tick-l'),
       gapTickR: document.getElementById('gap-tick-r'),
       svgGapText: document.getElementById('svg-gap-text'),
-      // Grafikon
       canvas: document.getElementById('force-chart'),
       historySlider: document.getElementById('history-slider'),
       historyInfo: document.getElementById('history-info'),
@@ -764,7 +757,7 @@
       }
     }
 
-    // --- GRAFIKON VISSZAJÁTSZÁSSAL ---
+    // --- GRAFIKON SIMA BEZIER-GÖRBÉVEL ---
     class HistoryChart {
       constructor(canvas) {
         this.canvas = canvas;
@@ -824,22 +817,31 @@
 
         if (slice.length < 2) return;
 
-        const drawSeries = (key, color) => {
+        const drawSmoothSeries = (key, color) => {
           ctx.strokeStyle = color;
           ctx.lineWidth = 2.4;
+          ctx.lineJoin = 'round';
+          ctx.lineCap = 'round';
           ctx.beginPath();
-          slice.forEach((pt, idx) => {
-            const x = padL + (idx / (state.windowSize - 1)) * plotW;
-            const norm = (pt[key] - botVal) / range;
-            const y = padT + plotH - norm * plotH;
-            if (idx === 0) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
-          });
+
+          const points = slice.map((pt, idx) => ({
+            x: padL + (idx / (state.windowSize - 1)) * plotW,
+            y: padT + plotH - ((pt[key] - botVal) / range) * plotH
+          }));
+
+          ctx.moveTo(points[0].x, points[0].y);
+          for (let i = 0; i < points.length - 1; i++) {
+            const xc = (points[i].x + points[i + 1].x) * 0.5;
+            const yc = (points[i].y + points[i + 1].y) * 0.5;
+            ctx.quadraticCurveTo(points[i].x, points[i].y, xc, yc);
+          }
+          const last = points[points.length - 1];
+          ctx.lineTo(last.x, last.y);
           ctx.stroke();
         };
 
-        drawSeries('m1', '#38bdf8');
-        drawSeries('m2', '#818cf8');
+        drawSmoothSeries('m1', '#38bdf8');
+        drawSmoothSeries('m2', '#818cf8');
 
         ctx.fillStyle = '#94a3b8';
         ctx.textAlign = 'left';
@@ -879,8 +881,6 @@
 
     // --- SOFT GRIPPER KINEMATIKA & VIZUÁLIS FRISSÍTÉS ---
     function updateGripperVisual(ratio, mm, m1, m2) {
-      // ratio = 0 (zárt): bal piros él = leftX + 19 = 180, jobb piros él = rightX - 19 = 180 -> 0 mm rés!
-      // ratio = 1 (nyitott): 56 px-t nyílnak szét oldalanként (összesen 112 px vizuális nyitás)
       const leftX = 161 - ratio * 56;
       const rightX = 199 + ratio * 56;
       const jawY = 142 + ratio * 16;
@@ -888,9 +888,9 @@
       const sliderShiftY = (ratio - 0.5) * 18;
       const sliderY = 195 + sliderShiftY;
 
-      ui.jawLeft.setAttribute('transform', `translate(${leftX.toFixed(1)}, ${jawY.toFixed(1)})`);
-      ui.jawRight.setAttribute('transform', `translate(${rightX.toFixed(1)}, ${jawY.toFixed(1)})`);
-      ui.centerSlider.setAttribute('transform', `translate(0, ${sliderShiftY.toFixed(1)})`);
+      ui.jawLeft.setAttribute('transform', `translate(${leftX.toFixed(2)}, ${jawY.toFixed(2)})`);
+      ui.jawRight.setAttribute('transform', `translate(${rightX.toFixed(2)}, ${jawY.toFixed(2)})`);
+      ui.centerSlider.setAttribute('transform', `translate(0, ${sliderShiftY.toFixed(2)})`);
 
       const lPivotX = leftX + 10;
       const lPivotY = jawY + 4;
@@ -898,41 +898,40 @@
       const rPivotY = jawY + 4;
 
       ui.blackStrutL.setAttribute('x1', '174');
-      ui.blackStrutL.setAttribute('y1', sliderY.toFixed(1));
-      ui.blackStrutL.setAttribute('x2', lPivotX.toFixed(1));
-      ui.blackStrutL.setAttribute('y2', lPivotY.toFixed(1));
+      ui.blackStrutL.setAttribute('y1', sliderY.toFixed(2));
+      ui.blackStrutL.setAttribute('x2', lPivotX.toFixed(2));
+      ui.blackStrutL.setAttribute('y2', lPivotY.toFixed(2));
 
       ui.blackStrutLHi.setAttribute('x1', '174');
-      ui.blackStrutLHi.setAttribute('y1', sliderY.toFixed(1));
-      ui.blackStrutLHi.setAttribute('x2', lPivotX.toFixed(1));
-      ui.blackStrutLHi.setAttribute('y2', lPivotY.toFixed(1));
+      ui.blackStrutLHi.setAttribute('y1', sliderY.toFixed(2));
+      ui.blackStrutLHi.setAttribute('x2', lPivotX.toFixed(2));
+      ui.blackStrutLHi.setAttribute('y2', lPivotY.toFixed(2));
 
       ui.blackStrutR.setAttribute('x1', '186');
-      ui.blackStrutR.setAttribute('y1', sliderY.toFixed(1));
-      ui.blackStrutR.setAttribute('x2', rPivotX.toFixed(1));
-      ui.blackStrutR.setAttribute('y2', rPivotY.toFixed(1));
+      ui.blackStrutR.setAttribute('y1', sliderY.toFixed(2));
+      ui.blackStrutR.setAttribute('x2', rPivotX.toFixed(2));
+      ui.blackStrutR.setAttribute('y2', rPivotY.toFixed(2));
 
       ui.blackStrutRHi.setAttribute('x1', '186');
-      ui.blackStrutRHi.setAttribute('y1', sliderY.toFixed(1));
-      ui.blackStrutRHi.setAttribute('x2', rPivotX.toFixed(1));
-      ui.blackStrutRHi.setAttribute('y2', rPivotY.toFixed(1));
+      ui.blackStrutRHi.setAttribute('y1', sliderY.toFixed(2));
+      ui.blackStrutRHi.setAttribute('x2', rPivotX.toFixed(2));
+      ui.blackStrutRHi.setAttribute('y2', rPivotY.toFixed(2));
 
-      ui.armLOuter.setAttribute('x2', (leftX - 12).toFixed(1));
-      ui.armLOuter.setAttribute('y2', (jawY + 8).toFixed(1));
-      ui.armLInner.setAttribute('x2', lPivotX.toFixed(1));
-      ui.armLInner.setAttribute('y2', lPivotY.toFixed(1));
+      ui.armLOuter.setAttribute('x2', (leftX - 12).toFixed(2));
+      ui.armLOuter.setAttribute('y2', (jawY + 8).toFixed(2));
+      ui.armLInner.setAttribute('x2', lPivotX.toFixed(2));
+      ui.armLInner.setAttribute('y2', lPivotY.toFixed(2));
 
-      ui.armROuter.setAttribute('x2', (rightX + 12).toFixed(1));
-      ui.armROuter.setAttribute('y2', (jawY + 8).toFixed(1));
-      ui.armRInner.setAttribute('x2', rPivotX.toFixed(1));
-      ui.armRInner.setAttribute('y2', rPivotY.toFixed(1));
+      ui.armROuter.setAttribute('x2', (rightX + 12).toFixed(2));
+      ui.armROuter.setAttribute('y2', (jawY + 8).toFixed(2));
+      ui.armRInner.setAttribute('x2', rPivotX.toFixed(2));
+      ui.armRInner.setAttribute('y2', rPivotY.toFixed(2));
 
-      // Puha Fin-Ray ujjak rugalmas behajlása csak akkor, ha van köztük tárgy (ratio > 0.03) és erő hat rájuk
       const maxForce = Math.max(Math.abs(m1), Math.abs(m2));
-      const allowedBend = Math.min(8, ratio * 35); // Zárt 0 mm állásban nem hajlanak egymásba
+      const allowedBend = Math.min(8, ratio * 35);
       const bendDeg = Math.min(allowedBend, (maxForce / 350) * 8);
-      ui.fingerLeftBend.setAttribute('transform', `rotate(${bendDeg.toFixed(1)}, 13, -10)`);
-      ui.fingerRightBend.setAttribute('transform', `rotate(${(-bendDeg).toFixed(1)}, -13, -10)`);
+      ui.fingerLeftBend.setAttribute('transform', `rotate(${bendDeg.toFixed(2)}, 13, -10)`);
+      ui.fingerRightBend.setAttribute('transform', `rotate(${(-bendDeg).toFixed(2)}, -13, -10)`);
 
       if (maxForce > 40) {
         ui.padLeftGroup.setAttribute('filter', 'url(#force-glow)');
@@ -942,19 +941,44 @@
         ui.padRightGroup.removeAttribute('filter');
       }
 
-      // Felső távolságmérő vonal pontosan a két piros belső él között (ratio = 0 -> 180 és 180, azaz 0.0 mm)
       const tipL = leftX + 19;
       const tipR = rightX - 19;
-      ui.gapMeasureLine.setAttribute('x1', tipL.toFixed(1));
-      ui.gapMeasureLine.setAttribute('x2', tipR.toFixed(1));
-      ui.gapTickL.setAttribute('x1', tipL.toFixed(1));
-      ui.gapTickL.setAttribute('x2', tipL.toFixed(1));
-      ui.gapTickR.setAttribute('x1', tipR.toFixed(1));
-      ui.gapTickR.setAttribute('x2', tipR.toFixed(1));
+      ui.gapMeasureLine.setAttribute('x1', tipL.toFixed(2));
+      ui.gapMeasureLine.setAttribute('x2', tipR.toFixed(2));
+      ui.gapTickL.setAttribute('x1', tipL.toFixed(2));
+      ui.gapTickL.setAttribute('x2', tipL.toFixed(2));
+      ui.gapTickR.setAttribute('x1', tipR.toFixed(2));
+      ui.gapTickR.setAttribute('x2', tipR.toFixed(2));
       ui.svgGapText.textContent = `${mm.toFixed(1)} mm`;
     }
 
-    function updateTelemetry(m1, m2, raw1, raw2, potRaw) {
+    // --- 60 FPS SIMÍTÓ (INTERPOLÁCIÓS) ANIMÁCIÓS CIKLUS ---
+    let lastFrameTime = performance.now();
+    function renderAnimationLoop(now) {
+      const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+      lastFrameTime = now;
+
+      if (!state.isPaused) {
+        // Exponenciális simítás (gyors reakció, vajpuha átmenet a 200 ms-os csomagok között)
+        const smoothFactor = 1 - Math.exp(-16 * dt);
+        state.smoothRatio += (state.targetRatio - state.smoothRatio) * smoothFactor;
+        state.smoothM1 += (state.targetM1 - state.smoothM1) * smoothFactor;
+        state.smoothM2 += (state.targetM2 - state.smoothM2) * smoothFactor;
+
+        const smoothMm = state.smoothRatio * 30.0;
+        ui.valPos.textContent = `${smoothMm.toFixed(1)} mm`;
+        ui.rawPosPct.textContent = `Nyitottság: ${(state.smoothRatio * 100).toFixed(0)}%`;
+        ui.valM1.textContent = `${state.smoothM1.toFixed(1)} g`;
+        ui.valM2.textContent = `${state.smoothM2.toFixed(1)} g`;
+
+        updateGripperVisual(state.smoothRatio, smoothMm, state.smoothM1, state.smoothM2);
+      }
+
+      requestAnimationFrame(renderAnimationLoop);
+    }
+    requestAnimationFrame(renderAnimationLoop);
+
+    function updateTelemetry(m1, m2, raw1, raw2, potRaw, recordHistory = true) {
       if (state.isPaused) return;
 
       state.m1 = m1;
@@ -963,25 +987,24 @@
       state.raw2 = raw2;
       state.potRaw = potRaw;
 
-      const { ratio, mm } = computeCalibratedPosition(potRaw);
+      const { ratio } = computeCalibratedPosition(potRaw);
 
-      ui.valM1.textContent = `${m1.toFixed(1)} g`;
-      ui.valM2.textContent = `${m2.toFixed(1)} g`;
+      // Cél-állapotok beállítása a 60 FPS simító motor számára
+      state.targetRatio = ratio;
+      state.targetM1 = m1;
+      state.targetM2 = m2;
+
       updateRawDiagnostics(ui.rawM1, raw1);
       updateRawDiagnostics(ui.rawM2, raw2);
-
-      ui.valPos.textContent = `${mm.toFixed(1)} mm`;
-      ui.rawPosPct.textContent = `Nyitottság: ${(ratio * 100).toFixed(0)}%`;
       ui.potRawBadge.textContent = `Pot ADC: ${potRaw} (Zárt: ${state.potClosedRaw}, Nyitott: ${state.potOpenRaw})`;
 
-      updateGripperVisual(ratio, mm, m1, m2);
-
-      const now = new Date();
-      const timeStr = now.toTimeString().split(' ')[0];
-      state.history.push({ m1, m2, time: timeStr });
-
-      syncTimelineSlider();
-      chart.draw();
+      if (recordHistory) {
+        const now = new Date();
+        const timeStr = now.toTimeString().split(' ')[0];
+        state.history.push({ m1, m2, time: timeStr });
+        syncTimelineSlider();
+        chart.draw();
+      }
     }
 
     function syncTimelineSlider() {
@@ -1010,7 +1033,8 @@
           parts.M2 || 0,
           Math.round(parts.R1 || 0),
           Math.round(parts.R2 || 0),
-          Math.round(parts.PR || 0)
+          Math.round(parts.PR || 0),
+          true
         );
       } else {
         ui.logStrip.textContent = line;
@@ -1052,7 +1076,7 @@
     const bleClient = new BleGripperClient(handleIncomingLine, setConnectionUI);
 
     // Demó állapot változók
-    let demoInterval = null, demoDir = 0, demoPot = 2048, demoTareOffset = 0;
+    let demoInterval = null, demoDir = 0, demoPot = 2048, demoTareOffset = 0, demoTick = 0;
 
     function sendCommand(cmd) {
       if (state.isDemo) {
@@ -1302,23 +1326,26 @@
       }
     });
 
-    // Demó mód
+    // Demó mód (33 ms-os frissítés + sima grafikon)
     ui.btnDemo.addEventListener('click', () => {
       state.isDemo = !state.isDemo;
       ui.btnDemo.classList.toggle('active', state.isDemo);
       if (state.isDemo) {
         demoTareOffset = 0;
+        demoTick = 0;
         if (state.isPaused) setPausedState(false);
         setConnectionUI(true);
-        ui.logStrip.textContent = 'Demó mód aktív. Használd a nyilakat, T-t, Space-t (Szünet) vagy a +/- gombokat!';
+        ui.logStrip.textContent = 'Demó mód aktív (60 FPS simítás). Használd a nyilakat, T-t, Space-t vagy +/- gombokat!';
         demoInterval = setInterval(() => {
           if (state.isPaused) return;
-          const step = demoDir * (state.speed / 200) * 120;
+          demoTick++;
+          const step = demoDir * (state.speed / 200) * 24;
           demoPot = Math.max(0, Math.min(4095, demoPot + step));
           const rawForce = Math.max(0, (2000 - demoPot) * 0.15);
-          const m1 = Math.max(0, rawForce - demoTareOffset) + (Math.random() - 0.5) * 3;
-          updateTelemetry(m1, 0, Math.round(125000 + m1 * 420), 0, Math.round(demoPot));
-        }, 200);
+          const m1 = Math.max(0, rawForce - demoTareOffset) + Math.sin(demoTick * 0.25) * 1.2;
+          // Minden 2. lépésben (~66 ms) rögzít a grafikonra, de az SVG 60 FPS-sel siklik
+          updateTelemetry(m1, 0, Math.round(125000 + m1 * 420), 0, Math.round(demoPot), demoTick % 2 === 0);
+        }, 33);
       } else {
         clearInterval(demoInterval);
         demoDir = 0;
