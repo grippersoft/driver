@@ -499,11 +499,12 @@
 
           <!-- Potméter kalibráció -->
           <div class="cal-bar">
-            <span>Ábra kalibrálás:</span>
+            <span>Kalibrálás:</span>
             <div class="cal-btns">
-              <button id="btn-set-closed" class="btn-secondary btn-sm" title="Állítsd be a jelenlegi helyzetet teljesen zárt (0 mm) állapotnak">Ez a ZÁRT (0 mm)</button>
-              <button id="btn-set-open" class="btn-secondary btn-sm" title="Állítsd be a jelenlegi helyzetet teljesen nyitott (30 mm) állapotnak">Ez a NYITOTT (30 mm)</button>
-              <button id="btn-invert-pot" class="btn-secondary btn-sm">Irány megfordítása</button>
+              <button id="btn-set-closed" class="btn-secondary btn-sm">ZÁRT (0 mm)</button>
+              <button id="btn-set-open" class="btn-secondary btn-sm">NYITOTT (30 mm)</button>
+              <button id="btn-invert-pot" class="btn-secondary btn-sm">Irány fordítás</button>
+              <button id="btn-reset-cal" class="btn-secondary btn-sm" title="Visszaállítás 0–4095 alapértékre">Reset</button>
             </div>
           </div>
         </div>
@@ -527,7 +528,7 @@
         </div>
       </section>
 
-      <!-- JOBB OLDAL: Nyomva tartós vezérlés (Egér + Billentyűzet) -->
+      <!-- JOBB OLDAL: Nyomva tartós vezérlés -->
       <section id="card-controls" class="card">
         <div class="card-header">
           <span class="card-title">Motor Vezérlés (Nyomva tartós)</span>
@@ -604,6 +605,16 @@
       TX_UUID: '6e400003-b5a3-f393-e0a9-e50e24dcca9e'
     };
 
+    // Ha a mentett kalibráció érvénytelen (pl. mindkettő 0), állítsuk vissza 0-4095-re
+    let savedClosed = Number(localStorage.getItem('potClosedRaw'));
+    let savedOpen = Number(localStorage.getItem('potOpenRaw'));
+    if (isNaN(savedClosed) || isNaN(savedOpen) || Math.abs(savedOpen - savedClosed) < 20) {
+      savedClosed = 0;
+      savedOpen = 4095;
+      localStorage.setItem('potClosedRaw', '0');
+      localStorage.setItem('potOpenRaw', '4095');
+    }
+
     const state = {
       isConnected: false,
       isDemo: false,
@@ -614,15 +625,14 @@
       raw1: 0,
       raw2: 0,
       potRaw: 0,
-      // 60 FPS simított megjelenítési célértékek és aktuális interpolált értékek
       targetRatio: 0.5,
       smoothRatio: 0.5,
       targetM1: 0,
       smoothM1: 0,
       targetM2: 0,
       smoothM2: 0,
-      potClosedRaw: Number(localStorage.getItem('potClosedRaw')) || 0,
-      potOpenRaw: Number(localStorage.getItem('potOpenRaw')) || 4095,
+      potClosedRaw: savedClosed,
+      potOpenRaw: savedOpen,
       invertPot: localStorage.getItem('invertPot') === 'true',
       history: [],
       windowSize: 120,
@@ -646,6 +656,7 @@
       btnSetClosed: document.getElementById('btn-set-closed'),
       btnSetOpen: document.getElementById('btn-set-open'),
       btnInvertPot: document.getElementById('btn-invert-pot'),
+      btnResetCal: document.getElementById('btn-reset-cal'),
       cardTelemetry: document.getElementById('card-telemetry'),
       cardControls: document.getElementById('card-controls'),
       cardChart: document.getElementById('card-chart'),
@@ -746,9 +757,13 @@
 
       handleChunk(chunk) {
         this.buffer += chunk;
-        const lines = this.buffer.split('\n');
+        // \r\n és \n kezelése is
+        const lines = this.buffer.split(/\r?\n/);
         this.buffer = lines.pop();
-        lines.forEach(line => { if (line.trim()) this.onData(line.trim()); });
+        lines.forEach(line => {
+          const clean = line.trim();
+          if (clean) this.onData(clean);
+        });
       }
 
       async send(cmd) {
@@ -875,7 +890,7 @@
       const isFaulty = (rawVal === 0 || rawVal === -1 || Math.abs(rawVal) >= 8388600);
       el.className = isFaulty ? 'metric-raw raw-error' : 'metric-raw raw-ok';
       if (isFaulty) {
-        el.textContent += ' (HIBA / NINCS JEL)';
+        el.textContent += ' (NINCS JEL)';
       }
     }
 
@@ -959,8 +974,7 @@
       lastFrameTime = now;
 
       if (!state.isPaused) {
-        // Exponenciális simítás (gyors reakció, vajpuha átmenet a 200 ms-os csomagok között)
-        const smoothFactor = 1 - Math.exp(-16 * dt);
+        const smoothFactor = 1 - Math.exp(-18 * dt);
         state.smoothRatio += (state.targetRatio - state.smoothRatio) * smoothFactor;
         state.smoothM1 += (state.targetM1 - state.smoothM1) * smoothFactor;
         state.smoothM2 += (state.targetM2 - state.smoothM2) * smoothFactor;
@@ -989,7 +1003,6 @@
 
       const { ratio } = computeCalibratedPosition(potRaw);
 
-      // Cél-állapotok beállítása a 60 FPS simító motor számára
       state.targetRatio = ratio;
       state.targetM1 = m1;
       state.targetM2 = m2;
@@ -1018,24 +1031,33 @@
       ui.historyInfo.textContent = `${shownEnd} / ${total} minta`;
     }
 
-    // --- BEJÖVŐ ADAT ÉRTELMEZÉSE ---
+    // --- BEJÖVŐ ADAT ÉRTELMEZÉSE (Rugalmas protokoll támogatás) ---
     function handleIncomingLine(line) {
       if (state.isPaused) return;
 
-      if (line.startsWith('M1:')) {
+      // Ha kulcs:érték párokat tartalmaz (pl. M1:...|M2:...|PR:... vagy POT:... vagy POS:...)
+      if (line.includes(':') && (line.includes('M1:') || line.includes('PR:') || line.includes('POT:') || line.includes('POS:'))) {
         const parts = {};
         line.split('|').forEach(pair => {
-          const [k, v] = pair.split(':');
-          parts[k] = parseFloat(v);
+          const idx = pair.indexOf(':');
+          if (idx > 0) {
+            const k = pair.slice(0, idx).trim().toUpperCase();
+            const v = parseFloat(pair.slice(idx + 1).trim());
+            if (!isNaN(v)) parts[k] = v;
+          }
         });
-        updateTelemetry(
-          parts.M1 || 0,
-          parts.M2 || 0,
-          Math.round(parts.R1 || 0),
-          Math.round(parts.R2 || 0),
-          Math.round(parts.PR || 0),
-          true
-        );
+
+        const nextM1 = parts.M1 !== undefined ? parts.M1 : state.m1;
+        const nextM2 = parts.M2 !== undefined ? parts.M2 : state.m2;
+        const nextR1 = parts.R1 !== undefined ? Math.round(parts.R1) : state.raw1;
+        const nextR2 = parts.R2 !== undefined ? Math.round(parts.R2) : state.raw2;
+        const nextPot = parts.PR !== undefined ? Math.round(parts.PR)
+                      : parts.POT !== undefined ? Math.round(parts.POT)
+                      : parts.P !== undefined ? Math.round(parts.P)
+                      : state.potRaw;
+
+        ui.logStrip.textContent = `BLE RX: ${line}`;
+        updateTelemetry(nextM1, nextM2, nextR1, nextR2, nextPot, true);
       } else {
         ui.logStrip.textContent = line;
         if (line.includes('Sebesseg:')) {
@@ -1296,6 +1318,16 @@
       ui.logStrip.textContent = `Potméter irány megfordítva (${state.invertPot ? 'Fordított' : 'Normál'})`;
     });
 
+    ui.btnResetCal.addEventListener('click', () => {
+      state.potClosedRaw = 0;
+      state.potOpenRaw = 4095;
+      state.invertPot = false;
+      localStorage.setItem('potClosedRaw', '0');
+      localStorage.setItem('potOpenRaw', '4095');
+      localStorage.setItem('invertPot', 'false');
+      ui.logStrip.textContent = 'Kalibráció visszaállítva (Zárt: 0, Nyitott: 4095).';
+    });
+
     // Grafikon görgetés
     ui.historySlider.addEventListener('input', (e) => {
       state.isLiveFollow = false;
@@ -1326,7 +1358,7 @@
       }
     });
 
-    // Demó mód (33 ms-os frissítés + sima grafikon)
+    // Demó mód
     ui.btnDemo.addEventListener('click', () => {
       state.isDemo = !state.isDemo;
       ui.btnDemo.classList.toggle('active', state.isDemo);
@@ -1343,7 +1375,6 @@
           demoPot = Math.max(0, Math.min(4095, demoPot + step));
           const rawForce = Math.max(0, (2000 - demoPot) * 0.15);
           const m1 = Math.max(0, rawForce - demoTareOffset) + Math.sin(demoTick * 0.25) * 1.2;
-          // Minden 2. lépésben (~66 ms) rögzít a grafikonra, de az SVG 60 FPS-sel siklik
           updateTelemetry(m1, 0, Math.round(125000 + m1 * 420), 0, Math.round(demoPot), demoTick % 2 === 0);
         }, 33);
       } else {
