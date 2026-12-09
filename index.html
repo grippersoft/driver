@@ -66,6 +66,7 @@
       background: rgba(239, 68, 68, 0.15);
       color: var(--accent-red);
       border: 1px solid rgba(239, 68, 68, 0.3);
+      transition: all 0.2s ease;
     }
 
     .status-badge.connected {
@@ -74,25 +75,46 @@
       border-color: rgba(34, 197, 94, 0.3);
     }
 
+    .status-badge.paused {
+      background: rgba(245, 158, 11, 0.2);
+      color: var(--accent-amber);
+      border-color: rgba(245, 158, 11, 0.5);
+    }
+
     .status-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
     .header-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 
+    /* Általános gomb stílus + egységes lenyomási design (egér és billentyűzet) */
     button {
       font-family: inherit;
       font-weight: 600;
-      border: none;
+      border: 1px solid transparent;
       border-radius: var(--radius-md);
       cursor: pointer;
-      transition: transform 0.08s ease, opacity 0.15s ease;
+      transition: transform 0.08s ease, box-shadow 0.12s ease, background-color 0.12s ease, filter 0.12s ease, border-color 0.12s ease;
       user-select: none;
       -webkit-user-select: none;
       touch-action: manipulation;
     }
-    button:active { transform: scale(0.97); }
+
+    button:active,
+    button.pressing {
+      transform: scale(0.95) translateY(1px);
+      filter: brightness(1.22);
+      box-shadow: 0 0 0 3px rgba(248, 250, 252, 0.28), inset 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      transform: none !important;
+      box-shadow: none !important;
+    }
 
     .btn-primary { background: var(--accent-blue); color: #0f172a; padding: 9px 16px; font-size: 0.9rem; }
-    .btn-secondary { background: #334155; color: var(--text-main); padding: 9px 14px; font-size: 0.85rem; }
-    .btn-secondary.active { background: var(--accent-amber); color: #0f172a; }
+    .btn-secondary { background: #334155; color: var(--text-main); padding: 9px 14px; font-size: 0.85rem; border-color: #475569; }
+    .btn-secondary.pressing { background: #475569; border-color: var(--accent-blue); }
+    .btn-secondary.active { background: var(--accent-amber); color: #0f172a; border-color: #fbbf24; }
     .btn-sm { padding: 6px 10px; font-size: 0.78rem; }
 
     .main-grid {
@@ -113,6 +135,11 @@
       display: flex;
       flex-direction: column;
       gap: 14px;
+      transition: border-color 0.2s ease;
+    }
+
+    .card.paused-frame {
+      border-color: rgba(245, 158, 11, 0.55);
     }
 
     .card-header {
@@ -216,17 +243,24 @@
     }
     .btn-hold span { font-size: 0.75rem; opacity: 0.85; font-weight: 500; }
     .btn-open { background: #15803d; border: 2px solid #22c55e; }
-    .btn-open.pressing { background: #22c55e; color: #052e16; }
+    .btn-open.pressing { background: #22c55e; color: #052e16; box-shadow: 0 0 18px rgba(34, 197, 94, 0.55); }
     .btn-close { background: #1d4ed8; border: 2px solid #3b82f6; }
-    .btn-close.pressing { background: #3b82f6; color: #0f172a; }
+    .btn-close.pressing { background: #3b82f6; color: #0f172a; box-shadow: 0 0 18px rgba(59, 130, 246, 0.55); }
 
     .sub-controls {
       display: grid;
-      grid-template-columns: 1.4fr 1fr 1fr;
+      grid-template-columns: 1.25fr 1.25fr 1fr;
       gap: 10px;
     }
-    .btn-stop { background: var(--accent-red); color: #fff; padding: 11px; }
-    .btn-tare { background: #6d28d9; color: #fff; padding: 11px; }
+    .btn-stop { background: var(--accent-red); color: #fff; padding: 11px; border: 2px solid #f87171; }
+    .btn-stop.paused-active {
+      background: var(--accent-amber);
+      color: #0f172a;
+      border-color: #fde68a;
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.5);
+    }
+    .btn-tare { background: #6d28d9; color: #fff; padding: 11px; border: 2px solid #8b5cf6; }
+    .btn-tare.pressing { background: #8b5cf6; box-shadow: 0 0 15px rgba(139, 92, 246, 0.6); }
 
     .speed-row {
       display: flex;
@@ -260,6 +294,14 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 0.72rem;
       font-weight: 700;
+      transition: all 0.1s ease;
+    }
+
+    kbd.key-active {
+      background: var(--accent-blue);
+      color: #0f172a;
+      border-color: #bae6fd;
+      transform: translateY(1px);
     }
 
     /* Grafikon és időcsúszka */
@@ -328,7 +370,7 @@
 
     <div class="main-grid">
       <!-- BAL OLDAL: Vizuális állapot + Mérőszámok + RAW diagnosztika -->
-      <section class="card">
+      <section id="card-telemetry" class="card">
         <div class="card-header">
           <span class="card-title">Valós Idejű Állapot & Szenzor Diagnosztika</span>
           <span id="pot-raw-badge" style="font-size: 0.78rem; color: var(--text-muted);">Pot ADC: 0</span>
@@ -387,7 +429,7 @@
       </section>
 
       <!-- JOBB OLDAL: Nyomva tartós vezérlés (Egér + Billentyűzet) -->
-      <section class="card">
+      <section id="card-controls" class="card">
         <div class="card-header">
           <span class="card-title">Motor Vezérlés (Nyomva tartós)</span>
         </div>
@@ -405,7 +447,7 @@
 
         <div class="sub-controls">
           <button id="btn-tare" class="btn-tare">⚖ Nullázás [T]</button>
-          <button id="btn-stop" class="btn-stop">■ ÁLLJ [Space]</button>
+          <button id="btn-stop" class="btn-stop">⏸ ÁLLJ / SZÜNET [Space]</button>
           <button id="btn-clear-chart" class="btn-secondary">Grafikon törlés [C]</button>
         </div>
 
@@ -420,12 +462,12 @@
 
         <div class="kbd-hint">
           <span><strong>Billentyűzet:</strong></span>
-          <span><kbd>←</kbd> / <kbd>A</kbd> Nyit</span>
-          <span><kbd>→</kbd> / <kbd>D</kbd> Zár</span>
-          <span><kbd>Space</kbd> Állj</span>
-          <span><kbd>T</kbd> Tare</span>
-          <span><kbd>↑</kbd>/<kbd>↓</kbd> vagy <kbd>+</kbd>/<kbd>-</kbd> Sebesség</span>
-          <span><kbd>C</kbd> Grafikon törlés</span>
+          <span><kbd data-key="open">←</kbd> / <kbd data-key="open">A</kbd> Nyit</span>
+          <span><kbd data-key="close">→</kbd> / <kbd data-key="close">D</kbd> Zár</span>
+          <span><kbd data-key="pause">Space</kbd> Szünet/Állj</span>
+          <span><kbd data-key="tare">T</kbd> Tare</span>
+          <span><kbd data-key="spd-up">↑</kbd>/<kbd data-key="spd-down">↓</kbd> Sebesség</span>
+          <span><kbd data-key="clear">C</kbd> Grafikon törlés</span>
         </div>
 
         <div id="log-strip" class="log-strip">Rendszer kész. Nyomd meg a Bluetooth Csatlakozás gombot!</div>
@@ -433,7 +475,7 @@
     </div>
 
     <!-- ALSÓ SZEKCIÓ: Visszafelé görgethető grafikon -->
-    <section class="card">
+    <section id="card-chart" class="card">
       <div class="card-header">
         <span class="card-title">Mérlegcellák Élő és Visszanézhető Grafikonja</span>
         <div class="legend">
@@ -466,6 +508,7 @@
     const state = {
       isConnected: false,
       isDemo: false,
+      isPaused: false,
       speed: 200,
       m1: 0,
       m2: 0,
@@ -497,6 +540,9 @@
       btnSetClosed: document.getElementById('btn-set-closed'),
       btnSetOpen: document.getElementById('btn-set-open'),
       btnInvertPot: document.getElementById('btn-invert-pot'),
+      cardTelemetry: document.getElementById('card-telemetry'),
+      cardControls: document.getElementById('card-controls'),
+      cardChart: document.getElementById('card-chart'),
       valM1: document.getElementById('val-m1'),
       valM2: document.getElementById('val-m2'),
       rawM1: document.getElementById('raw-m1'),
@@ -518,9 +564,29 @@
       btnLiveFollow: document.getElementById('btn-live-follow')
     };
 
-    // Minden gomb kattintás után vegye le magáról a fókuszt, hogy a Space billentyű ne nyomja meg újra
+    // Minden gomb kattintás után vegye le magáról a fókuszt + kapjon vizuális visszajelzést
+    function flashButton(btn, keyTag = null) {
+      if (!btn) return;
+      btn.classList.add('pressing');
+      if (keyTag) {
+        document.querySelectorAll(`kbd[data-key="${keyTag}"]`).forEach(k => k.classList.add('key-active'));
+      }
+      clearTimeout(btn._flashTimer);
+      btn._flashTimer = setTimeout(() => {
+        btn.classList.remove('pressing');
+        if (keyTag) {
+          document.querySelectorAll(`kbd[data-key="${keyTag}"]`).forEach(k => k.classList.remove('key-active'));
+        }
+      }, 160);
+    }
+
     document.querySelectorAll('button').forEach(btn => {
-      btn.addEventListener('click', () => btn.blur());
+      btn.addEventListener('click', () => {
+        btn.blur();
+        if (btn !== ui.btnOpen && btn !== ui.btnClose) {
+          flashButton(btn);
+        }
+      });
     });
 
     // --- BLE KEZELŐ ---
@@ -687,6 +753,9 @@
     }
 
     function updateTelemetry(m1, m2, raw1, raw2, potRaw) {
+      // Szünet (Pause) alatt minden frissítés és rögzítés megáll
+      if (state.isPaused) return;
+
       state.m1 = m1;
       state.m2 = m2;
       state.raw1 = raw1;
@@ -736,6 +805,8 @@
 
     // --- BEJÖVŐ ADAT ÉRTELMEZÉSE ---
     function handleIncomingLine(line) {
+      if (state.isPaused) return;
+
       if (line.startsWith('M1:')) {
         const parts = {};
         line.split('|').forEach(pair => {
@@ -761,10 +832,28 @@
       }
     }
 
+    function refreshStatusBadge() {
+      ui.statusBadge.classList.remove('connected', 'paused');
+      if (state.isPaused) {
+        ui.statusBadge.classList.add('paused');
+        ui.statusText.textContent = 'SZÜNETELTETVE (PAUSE)';
+      } else if (state.isDemo) {
+        ui.statusBadge.classList.add('connected');
+        ui.statusText.textContent = 'Demó mód (Szimuláció)';
+      } else if (state.isConnected) {
+        ui.statusBadge.classList.add('connected');
+        ui.statusText.textContent = 'Csatlakozva (BLE)';
+      } else {
+        ui.statusText.textContent = 'Nincs csatlakozva';
+      }
+    }
+
     function setConnectionUI(connected) {
       state.isConnected = connected;
-      ui.statusBadge.classList.toggle('connected', connected);
-      ui.statusText.textContent = connected ? 'Csatlakozva (BLE)' : 'Nincs csatlakozva';
+      if (!connected && state.isPaused) {
+        setPausedState(false);
+      }
+      refreshStatusBadge();
       ui.btnConnect.textContent = connected ? 'Lecsatlakozás' : 'Bluetooth Csatlakozás';
     }
 
@@ -806,15 +895,57 @@
       bleClient.send(cmd);
     }
 
+    // --- SZÜNET / VÉSZLEÁLLÍTÁS KAPCSOLÓ ---
+    function setPausedState(paused) {
+      state.isPaused = paused;
+      ui.btnStop.classList.toggle('paused-active', paused);
+      ui.cardTelemetry.classList.toggle('paused-frame', paused);
+      ui.cardControls.classList.toggle('paused-frame', paused);
+      ui.cardChart.classList.toggle('paused-frame', paused);
+
+      ui.btnOpen.disabled = paused;
+      ui.btnClose.disabled = paused;
+      ui.btnTare.disabled = paused;
+      ui.btnSpdUp.disabled = paused;
+      ui.btnSpdDown.disabled = paused;
+
+      if (paused) {
+        // Motor azonnali leállítása
+        ui.btnOpen.classList.remove('pressing');
+        ui.btnClose.classList.remove('pressing');
+        state.activeKeyAction = null;
+        document.querySelectorAll('kbd[data-key="open"], kbd[data-key="close"]').forEach(k => k.classList.remove('key-active'));
+        sendCommand('0');
+        ui.btnStop.textContent = '▶ FOLYTATÁS [Space]';
+        ui.logStrip.textContent = '⏸ RENDSZER SZÜNETELTETVE – Motor leállítva, mérés és grafikon befagyasztva.';
+      } else {
+        ui.btnStop.textContent = '⏸ ÁLLJ / SZÜNET [Space]';
+        ui.logStrip.textContent = '▶ Rendszer folytatva – Élő mérés és vezérlés aktív.';
+      }
+      refreshStatusBadge();
+    }
+
+    function togglePause() {
+      flashButton(ui.btnStop, 'pause');
+      setPausedState(!state.isPaused);
+    }
+
     // --- KÖZÖS MOZGATÁS INDÍTÓ / LEÁLLÍTÓ ---
     function startGripperAction(action) {
+      if (state.isPaused) {
+        ui.logStrip.textContent = 'Szünet módban a motor le van tiltva! Nyomd meg a Space / FOLYTATÁS gombot.';
+        flashButton(ui.btnStop, 'pause');
+        return;
+      }
       if (action === 'open') {
         ui.btnOpen.classList.add('pressing');
         ui.btnClose.classList.remove('pressing');
+        document.querySelectorAll('kbd[data-key="open"]').forEach(k => k.classList.add('key-active'));
         sendCommand('1');
       } else if (action === 'close') {
         ui.btnClose.classList.add('pressing');
         ui.btnOpen.classList.remove('pressing');
+        document.querySelectorAll('kbd[data-key="close"]').forEach(k => k.classList.add('key-active'));
         sendCommand('2');
       }
     }
@@ -822,11 +953,30 @@
     function stopGripperAction() {
       ui.btnOpen.classList.remove('pressing');
       ui.btnClose.classList.remove('pressing');
+      document.querySelectorAll('kbd[data-key="open"], kbd[data-key="close"]').forEach(k => k.classList.remove('key-active'));
       state.activeKeyAction = null;
       sendCommand('0');
     }
 
+    function triggerTare() {
+      if (state.isPaused) return;
+      flashButton(ui.btnTare, 'tare');
+      sendCommand('T');
+    }
+
+    function triggerSpeedChange(dir) {
+      if (state.isPaused) return;
+      if (dir > 0) {
+        flashButton(ui.btnSpdUp, 'spd-up');
+        sendCommand('+');
+      } else {
+        flashButton(ui.btnSpdDown, 'spd-down');
+        sendCommand('-');
+      }
+    }
+
     function clearHistoryChart() {
+      flashButton(ui.btnClearChart, 'clear');
       state.history = [];
       state.isLiveFollow = true;
       ui.btnLiveFollow.classList.add('active');
@@ -874,15 +1024,16 @@
         state.activeKeyAction = 'close';
         startGripperAction('close');
       }
-      // Vészleállítás (Szóköz vagy Escape)
+      // Szünet / ÁLLJ kapcsoló (Szóköz vagy Escape)
       else if (e.code === 'Space' || e.key === 'Escape') {
         e.preventDefault();
-        stopGripperAction();
+        if (e.repeat) return;
+        togglePause();
       }
       // Nullázás / Tare (T)
       else if (key === 't' && !e.repeat) {
         e.preventDefault();
-        sendCommand('T');
+        triggerTare();
       }
       // Grafikon törlés (C)
       else if (key === 'c' && !e.repeat) {
@@ -892,12 +1043,12 @@
       // Sebesség növelése (+ vagy Fel nyíl)
       else if (e.key === '+' || e.key === '=' || e.key === 'ArrowUp') {
         e.preventDefault();
-        sendCommand('+');
+        triggerSpeedChange(1);
       }
       // Sebesség csökkentése (- vagy Le nyíl)
       else if (e.key === '-' || e.key === '_' || e.key === 'ArrowDown') {
         e.preventDefault();
-        sendCommand('-');
+        triggerSpeedChange(-1);
       }
     });
 
@@ -918,10 +1069,10 @@
       }
     });
 
-    ui.btnStop.addEventListener('click', () => stopGripperAction());
-    ui.btnTare.addEventListener('click', () => sendCommand('T'));
-    ui.btnSpdUp.addEventListener('click', () => sendCommand('+'));
-    ui.btnSpdDown.addEventListener('click', () => sendCommand('-'));
+    ui.btnStop.addEventListener('click', () => togglePause());
+    ui.btnTare.addEventListener('click', () => triggerTare());
+    ui.btnSpdUp.addEventListener('click', () => triggerSpeedChange(1));
+    ui.btnSpdDown.addEventListener('click', () => triggerSpeedChange(-1));
     ui.btnClearChart.addEventListener('click', () => clearHistoryChart());
 
     // Kalibráló gombok
@@ -979,10 +1130,11 @@
       ui.btnDemo.classList.toggle('active', state.isDemo);
       if (state.isDemo) {
         demoTareOffset = 0;
+        if (state.isPaused) setPausedState(false);
         setConnectionUI(true);
-        ui.statusText.textContent = 'Demó mód (Szimuláció)';
-        ui.logStrip.textContent = 'Demó mód aktív. Használd a nyilakat, T-t, Space-t vagy a +/- gombokat!';
+        ui.logStrip.textContent = 'Demó mód aktív. Használd a nyilakat, T-t, Space-t (Szünet) vagy a +/- gombokat!';
         demoInterval = setInterval(() => {
+          if (state.isPaused) return;
           const step = demoDir * (state.speed / 200) * 120;
           demoPot = Math.max(200, Math.min(3900, demoPot + step));
           const rawForce = Math.max(0, (2000 - demoPot) * 0.15);
@@ -992,6 +1144,7 @@
       } else {
         clearInterval(demoInterval);
         demoDir = 0;
+        if (state.isPaused) setPausedState(false);
         setConnectionUI(false);
         ui.logStrip.textContent = 'Demó mód leállítva.';
       }
