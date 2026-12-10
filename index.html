@@ -1,11 +1,3 @@
-Megfordítottam az aktuátor mechanikáját és az aktuátor melletti mérőléc irányát, hogy pontosan a valós fizikának megfelelően működjön:
-
-* **Záráskor (`ratio -> 0`) az aktuátor lefelé húz:** A középső fém tolórúd és a 3-csapos fehér Y-villa fej lefelé mozdul (`yHeadShift` nő, azaz pozitív Y irányba, a hengeres ház belseje felé húzódik be), és az aktuátor melletti mutató is lefelé, `0.0 mm` felé megy.
-* **Nyitáskor (`ratio -> 1`) az aktuátor felfelé tol:** A tolórúd és a fehér Y-fej felfelé emelkedik ki a hengeres házból, szétnyitva a pofákat, a mérőléc mutatója pedig felfelé, `30.0 mm` irányába mozog.
-
-Itt a javított teljes **`esp32_gripper_web_dashboard.html`** kód:
-
-```html
 <!DOCTYPE html>
 <html lang="hu">
 <head>
